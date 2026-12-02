@@ -1,0 +1,24 @@
+{
+  "name": "chaos-room",
+  "version": "1.0.8",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "ci": "npm ci && npm audit --omit=dev",
+    "test:group1": "node --test --test-concurrency=1 tests/admin-panel-separation.test.js tests/admin.test.js tests/ads.test.js tests/backup.test.js tests/button-busy.test.js tests/csp.test.js tests/fixes-v101.test.js",
+    "test:group2": "node --test --test-concurrency=1 tests/leaderboard.test.js tests/maintenance.test.js tests/operations.test.js tests/progress.test.js tests/ratelimit.test.js tests/redis.test.js",
+    "test:group3": "node --test --test-concurrency=1 tests/rewards.test.js tests/security.test.js tests/sql-injection.test.js tests/util.test.js tests/v084.test.js tests/visitproof.test.js",
+    "test:pg": "node scripts/with-test-db.js",
+    "backup": "node scripts/backup.js",
+    "restore": "node scripts/restore.js",
+    "csp:build": "node scripts/build-csp.js",
+    "csp:check": "node scripts/build-csp.js --check",
+    "verify-backup": "node scripts/restore.js"
+  },
+  "dependencies": {
+    "pg": "8.11.5"
+  },
+  "engines": {
+    "node": ">=22 <25"
+  }
+}

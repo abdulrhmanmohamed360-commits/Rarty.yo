@@ -1,0 +1,17 @@
+node_modules/
+backups/
+.env
+.env.*
+.vercel/
+
+# Local secrets, databases, logs and generated artifacts
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.db
+*.log
+.DS_Store
+coverage/

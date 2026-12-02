@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#080d0b">
+  <title>CHAOS ROOM | مركز التحكم</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main class="auth-wrap">
+    <section class="auth-card" aria-labelledby="authTitle">
+      <div class="brand-mark">CR</div>
+      <p class="eyebrow">CHAOS ROOM / SECURE ACCESS</p>
+      <h1 id="authTitle">مركز التحكم</h1>
+      <p class="auth-copy">منطقة إدارة خاصة — يلزم التحقق بخطوتين للمتابعة.</p>
+      <form id="lf" class="auth-form" autocomplete="off">
+        <label for="tok">مفتاح المالك</label>
+        <input id="tok" type="password" placeholder="أدخل مفتاح الدخول" autocomplete="off" required>
+        <label for="otp">رمز المصادقة</label>
+        <input id="otp" inputmode="numeric" maxlength="8" placeholder="رمز تطبيق المصادقة" autocomplete="one-time-code" required>
+        <button id="login" type="submit" class="primary full">تسجيل الدخول <span>←</span></button>
+      </form>
+      <div id="loginMsg" class="message" role="status" aria-live="polite">اتصال آمن ومشفّر</div>
+      <div class="auth-foot"><span class="status-dot"></span> OWNER ACCESS ONLY <span>•</span> SESSION MEMORY ONLY</div>
+    </section>
+  </main>
+
+  <div id="app" class="app-shell hide">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#top" aria-label="CHAOS ROOM"><span class="brand-mark small">CR</span><span><b>CHAOS ROOM</b><small>CONTROL CENTER</small></span></a>
+      <div class="side-label">مساحة العمل</div>
+      <nav class="side-nav" aria-label="التنقل الرئيسي">
+        <a class="active" href="#overview"><i>◈</i> الرئيسية</a>
+        <a href="#analytics"><i>▥</i> التحليلات والمراقبة</a>
+        <a href="#alertsSection"><i>!</i> مركز التنبيهات <span id="alertCount" class="nav-count">0</span></a>
+        <a href="#healthSection"><i>⌁</i> صحة الخدمات</a>
+        <a href="#securitySection"><i>⬡</i> مركز الأمان</a>
+        <a href="#rewardsSection"><i>◇</i> المكافآت</a>
+        <a href="#withdrawalsSection"><i>⇄</i> السحوبات</a>
+        <a href="#referralsSection"><i>⌘</i> الإحالات</a>
+        <a href="#settingsSection"><i>⚙</i> إعدادات النظام</a>
+        <a href="#auditSection"><i>▤</i> سجل الإدارة</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-card"><span class="status-dot"></span><div><b>الحماية مفعّلة</b><small>جلسة مالك موثّقة</small></div></div>
+        <button id="logout" type="button" class="logout-btn">↪ تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <section class="workspace" id="top">
+      <header class="topbar">
+        <div><p class="eyebrow">OVERVIEW / CONTROL CENTER</p><h1>لوحة القيادة</h1><p class="subline">متابعة تشغيل CHAOS ROOM وإدارة النظام من مكان واحد.</p></div>
+        <div class="top-actions"><span id="who" class="owner-pill">المالك الوحيد</span><button id="notifyEnable" type="button" class="ghost">تفعيل تنبيهات المتصفح</button><button id="refreshAll" type="button" class="icon-button" title="تحديث البيانات" aria-label="تحديث البيانات">↻</button></div>
+      </header>
+
+      <div id="systemAlerts" class="alert-stack" aria-live="polite"><div class="alert-item neutral"><span class="alert-icon">i</span><div><b>مركز التنبيهات جاهز</b><small>ستظهر هنا حالات الخدمات والأخطاء التشغيلية.</small></div></div></div>
+      <div id="msg" class="message global-message" role="status" aria-live="polite"></div>
+
+      <section id="overview" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">LIVE SNAPSHOT</p><h2>نظرة عامة</h2></div><span class="live-pill"><span class="status-dot"></span> مباشر</span></div>
+        <div id="ov" class="metric-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      </section>
+
+      <section id="analytics" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">SYSTEM TELEMETRY</p><h2>التحليلات والمراقبة</h2><p class="section-note">مؤشرات الطلبات والأخطاء والاستجابة والتخزين — تحديث تلقائي كل 5 ثوانٍ.</p></div></div>
+        <div id="monitorcards" class="metric-grid compact-grid"></div>
+        <div class="panel"><div class="panel-heading"><div><h3>سجل الطلبات المباشر</h3><p>آخر الطلبات مع الاحتفاظ بالنتائج السابقة أثناء التحديث.</p></div><span class="tag">LIVE FEED</span></div><div class="wrap" id="requesthistory"></div></div>
+      </section>
+
+      <section id="alertsSection" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">INCIDENT & ALERT MANAGEMENT</p><h2>مركز التنبيهات الدائم</h2><p class="section-note">التنبيهات محفوظة في قاعدة البيانات، وتكرار نفس الحدث يزيد عدّاده بدل إغراق السجل.</p></div><div class="alert-filters"><select id="alertStatus" class="filter"><option value="open">المفتوحة</option><option value="new">جديدة</option><option value="acknowledged">تمت المراجعة</option><option value="closed">المغلقة</option></select><select id="alertSeverity" class="filter"><option value="">كل مستويات الخطورة</option><option value="critical">حرج</option><option value="warning">تحذير</option><option value="info">معلومات</option></select><button id="refreshAlerts" type="button" class="ghost">تحديث التنبيهات</button></div></div>
+        <div id="alertSummary" class="health-state">جارٍ تحميل التنبيهات...</div>
+        <div class="panel"><div class="wrap" id="alertsTable"></div></div>
+      </section>
+
+      <section id="healthSection" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">INFRASTRUCTURE</p><h2>صحة الخدمات</h2><p class="section-note">فحص اتصال قاعدة البيانات وRedis وتاريخ الفحوصات.</p></div><button id="health" type="button" class="primary">تشغيل فحص شامل</button></div>
+        <div id="healthstate" class="health-state">لم يتم تشغيل فحص يدوي بعد.</div><div class="wrap" id="healthhistory"></div>
+      </section>
+
+      <section id="securitySection" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">SECURITY OPERATIONS</p><h2>مركز الأمان</h2><p class="section-note">إدارة حظر الشبكات ومراجعة الأحداث المسجلة.</p></div></div>
+        <div id="blockbox" class="panel"><div class="panel-heading"><div><h3>حظر عنوان IP</h3><p>استخدم الحظر عند وجود نشاط ضار واضح فقط.</p></div><span class="tag warning-tag">OWNER ACTION</span></div><div class="form-grid"><label>عنوان IP<input id="blockip" placeholder="مثال: 203.0.113.10" autocomplete="off" dir="ltr"></label><label>سبب الحظر<input id="blockreason" placeholder="سبب واضح للحظر"></label><label>مدة الحظر<select id="blockduration"><option value="60">ساعة واحدة</option><option value="1440">24 ساعة</option><option value="10080">7 أيام</option><option value="43200">30 يومًا</option><option value="525600">سنة</option><option value="permanent">دائم</option></select></label><button id="blockadd" type="button" class="danger">تأكيد الحظر</button></div><div class="wrap" id="blocks"></div></div>
+        <div class="panel"><div class="panel-heading"><div><h3>أحداث الموقع</h3><p>آخر الأحداث المسجلة، مع بصمة شبكة مختصرة بدل عنوان IP الخام.</p></div><span class="tag">ACTIVITY LOG</span></div><div class="wrap" id="activity"></div></div>
+      </section>
+
+      <section id="rewardsSection" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">REWARD OPERATIONS</p><h2>إدارة المكافآت</h2></div><select id="rf" class="filter"><option value="">كل الحالات</option><option>pending</option><option>approved</option><option>rejected</option><option>paid</option></select></div>
+        <div class="panel"><div class="wrap" id="rw"></div></div>
+      </section>
+
+      <section id="withdrawalsSection" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">PAYOUT OPERATIONS</p><h2>طلبات السحب</h2><p class="section-note">بيانات الاستلام تظل مخفية حتى يطلب المالك عرضها، وكل عرض يتم تسجيله.</p></div><select id="wf" class="filter"><option value="">كل الحالات</option><option>requested</option><option>paid</option><option>rejected</option></select></div>
+        <div class="panel"><div class="wrap" id="wd"></div></div>
+      </section>
+
+      <section id="referralsSection" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">GROWTH & TRUST</p><h2>إدارة الإحالات</h2></div><select id="ff" class="filter"><option>review</option><option value="">كل الحالات</option><option>pending</option><option>qualified</option><option>rejected</option></select></div>
+        <div class="panel"><div class="wrap" id="fr"></div></div>
+      </section>
+
+      <section id="settingsSection" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">CONFIGURATION</p><h2>إعدادات النظام</h2><p class="section-note">تغييرات الإعدادات تسجل في سجل الإدارة.</p></div><button id="ssave" type="button" class="primary">حفظ التغييرات</button></div>
+        <div id="setbox" class="panel"><div id="sf" class="settings-grid"></div></div>
+      </section>
+
+      <section id="auditSection" class="section-block">
+        <div class="section-heading"><div><p class="eyebrow">ACCOUNTABILITY</p><h2>سجل عمليات الإدارة</h2><p class="section-note">السجل تدقيقي ولا يوجد زر لمسحه يدويًا؛ يحتفظ به وفق سياسة الاحتفاظ المحددة.</p></div><span class="tag">AUDIT TRAIL</span></div>
+        <div class="panel"><div class="wrap" id="au"></div></div>
+      </section>
+
+      <section id="maintenanceSection" class="section-block">
+        <div class="panel maintenance-panel"><div><p class="eyebrow">DATA HYGIENE</p><h2>صيانة السجلات</h2><p>حذف السجلات التي تجاوزت مدد الاحتفاظ المعتمدة فقط: السجلات التشغيلية حتى 365 يومًا وطلبات API حتى 30 يومًا. لا يمكن حذف سجل التدقيق يدويًا.</p></div><button id="cleanupLogs" type="button" class="danger-outline">تنظيف السجلات القديمة</button></div>
+      </section>
+      <footer class="footer"><span>CHAOS ROOM CONTROL CENTER</span><span>PRIVATE OWNER CONSOLE • v1.0.8</span></footer>
+    </section>
+  </div>
+  <script src="api-config.js"></script><script src="admin.js"></script>
+</body>
+</html>
