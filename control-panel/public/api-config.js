@@ -1,3 +1,3 @@
 'use strict';
-// Set the API origin in this deployment file; intentionally no production host is hard-coded.
-window.CHAOS_API_ORIGIN = '';
+// Set by control-panel/set-api-origin.js together with the CSP connect-src in vercel.json.
+window.CHAOS_API_ORIGIN = 'https://chosse.vercel.app';
