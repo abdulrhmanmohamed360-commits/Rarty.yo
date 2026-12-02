@@ -1,0 +1,7 @@
+{
+  "mode": "strict",
+  "adScriptHosts": [],
+  "adExtraHosts": [],
+  "reportUri": "/api/csp-report",
+  "turnstileEnabled": true
+}
