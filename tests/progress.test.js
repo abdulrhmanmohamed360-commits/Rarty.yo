@@ -50,6 +50,14 @@ test('20 distinct server-accepted room completions reach a pending-verification 
     if (room < 20) H.advance(6000);
   }
   assert.equal((await d.all('SELECT COUNT(*) AS c FROM player_rooms WHERE player_id=?', [c.jar.cr.split('.')[0]]))[0].c, 20);
+  const milestone = (await d.all('SELECT rooms,status,verification_level FROM player_milestones WHERE player_id=?', [c.jar.cr.split('.')[0]]))[0];
+  assert.deepEqual(milestone, { rooms: 20, status: 'pending_verification', verification_level: 'time_gate_only' });
+  assert.equal((await d.all('SELECT COUNT(*) AS c FROM rewards'))[0].c, 0, 'room milestone never creates a payout');
+  await c.post('/run/start', { room: 20 }); H.advance(60000);
+  const repeated = await c.post('/progress', { room: 20 });
+  assert.equal(repeated.body.ok, true);
+  assert.equal(repeated.body.milestoneReached, false, 'milestone notification is emitted only once');
+  assert.equal((await c.get('/me')).body.roomMilestone.status, 'pending_verification');
 });
 
 test('room numbers must be whole integers; fractional room values are refused', async () => {
