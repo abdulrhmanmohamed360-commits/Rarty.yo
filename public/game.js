@@ -18,7 +18,7 @@ const persist=()=>{try{localStorage.setItem('chaosroom.v1',JSON.stringify(save))
 if(!save.pid)save.pid=Math.random().toString(36).slice(2)+Date.now().toString(36);A.setVol(save);if(save.lefty)document.body.classList.add('lefty');
 if(save.ver<3){save.ver=3;for(const k of [5,6]){delete save.best[k];delete save.rs[k];delete save.att[k];delete save.sec[k]}save.unlocked=Math.min(save.unlocked,6);persist()}
 I18N.set(save.lang||((navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en'));
-let scene='menu',S=null,last=0,jx=0,jy=0,actEdge=false,prevScene='menu',roomCompletionCounted=false;const kd=new Set();
+let scene='menu',S=null,last=0,jx=0,jy=0,actEdge=false,prevScene='menu',roomCompletionCounted=false,pendingRoomCompletion=null,roomSubmitBusy=false;const kd=new Set();
 const fmt=t=>t.toFixed(1)+tr('s');
 // ---------- scenes / UI ----------
 const SCREEN={menu:'menu',levels:'levels',settings:'settings',pause:'pause',over:'over',done:'done',victory:'victory',lb:'lb',how:'how',tut:'tut',ref:'ref'};
@@ -31,7 +31,7 @@ document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('sel',b.data
 function buildLevels(){const l=$('#lvl');l.innerHTML='';LEVELS.forEach((L,i)=>{const b=document.createElement('button'),ok=i<save.unlocked,done=!!save.rs[i];b.disabled=!ok;b.dataset.a='sel';b.dataset.i=i;b.className='card2 d'+L.d+(done?' done':'');
 b.innerHTML='<small>'+tr('room',{n:i+1})+'</small><b>'+tr('r'+(i+1)+'n')+'</b><em>'+tr('diff'+L.d)+'</em><span>'+(ok?ico(done?'check':'play',12)+(save.best[i]?fmt(save.best[i]):tr('open')):ico('lock',12)+tr('locked'))+'</span>';l.appendChild(b)})}
 function toast(t,d=2.5){S.toast={t:d,txt:t};}
-function start(i){if(i>=save.unlocked||!LEVELS[i])return;roomCompletionCounted=false;if(window.REF)REF.runStart(i+1);const f=$('#fade');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .6s';f.style.opacity=0}));loadLevel(i);buildStatic();S.cx=Math.max(0,Math.min(S.W*TS-VW,S.px-VW/2));S.cy=Math.max(0,Math.min(S.H*TS-VH,S.py-VH/2));setScene('play');toast(tr('r'+(i+1)+'h'),4);const rc=$('#rc');rc.innerHTML='<small>'+tr('room',{n:i+1})+'</small><b>'+tr('r'+(i+1)+'n')+'</b>';rc.classList.remove('show');void rc.offsetWidth;rc.classList.add('show')}
+function start(i){if(i>=save.unlocked||!LEVELS[i])return;roomCompletionCounted=false;pendingRoomCompletion=null;roomSubmitBusy=false;if(window.REF)REF.runStart(i+1);const f=$('#fade');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition='opacity .6s';f.style.opacity=0}));loadLevel(i);buildStatic();S.cx=Math.max(0,Math.min(S.W*TS-VW,S.px-VW/2));S.cy=Math.max(0,Math.min(S.H*TS-VH,S.py-VH/2));setScene('play');toast(tr('r'+(i+1)+'h'),4);const rc=$('#rc');rc.innerHTML='<small>'+tr('room',{n:i+1})+'</small><b>'+tr('r'+(i+1)+'n')+'</b>';rc.classList.remove('show');void rc.offsetWidth;rc.classList.add('show')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A.init();A.click();
 const a=b.dataset.a;
 if(a==='play')start(Math.min(save.unlocked,LEVELS.length)-1);
@@ -40,7 +40,8 @@ else if(a==='settings2'){prevScene='pause';setScene('settings')}
 else if(a==='menu'){if(scene==='settings'&&prevScene==='pause'){setScene('pause');prevScene='menu'}else{S=null;setScene('menu')}}
 else if(a==='sel')start(+b.dataset.i);else if(a==='pause')pause();else if(a==='resume')setScene('play');
 else if(a==='restart')start(S.i);else if(a==='retry'){respawn();setScene('play')}
-else if(a==='next')CHAOS_ADS.showNextRoom(()=>start(S.i+1));
+else if(a==='next')confirmRoomAndContinue(false);
+else if(a==='finish')confirmRoomAndContinue(true);
 else if(a==='music'){save.mm=!save.mm;A.apply();persist();setScene(scene)}
 else if(a==='sfx'){save.sm=!save.sm;A.apply();persist();setScene(scene)}
 else if(a==='reset'){if(confirm(tr('confirm'))){Object.assign(save,{unlocked:1,best:{},rs:{},ach:{},sec:{},att:{},chaosN:0});persist();toast_(tr('erased'))}}
@@ -50,6 +51,16 @@ else if(a==='lb')setScene('lb',b);else if(a==='ref')setScene('ref',b);else if(a=
 else if(a==='tnext'){ti===TUT.length-1?tutEnd():tutGo(ti+1)}else if(a==='tback')tutGo(ti-1);else if(a==='tskip')tutEnd();
 else if(a==='lefty'){save.lefty=!save.lefty;document.body.classList.toggle('lefty',save.lefty);persist();setScene(scene)}});
 function toast_(t){const e=$('#ach');e.innerHTML=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+async function confirmRoomAndContinue(finalRoom){
+if(!pendingRoomCompletion||roomSubmitBusy)return;roomSubmitBusy=true;
+const p=pendingRoomCompletion,button=document.querySelector(finalRoom?'#victory [data-a="finish"]':'#done [data-a="next"]');if(button)button.disabled=true;
+let result={ok:false,offline:true};if(window.REF)result=await REF.progress(p.room,p.ms,p.attempts);
+if(result&&result.ok){pendingRoomCompletion=null;if(result.json&&result.json.milestoneReached)toast_(tr('milestone_pending'));}
+else toast_(tr('progress_not_saved'));
+roomSubmitBusy=false;if(button)button.disabled=false;
+if(finalRoom){setScene('levels');return;}
+CHAOS_ADS.showNextRoom(()=>start(S.i+1));
+}
 function pause(){if(scene==='play')setScene('pause')}
 // ---------- input ----------
 const KM={w:0,arrowup:0,d:1,arrowright:1,s:2,arrowdown:2,a:3,arrowleft:3};
@@ -146,7 +157,7 @@ if(!S.gate){S.gate=true;A.sw();toast(tr('gateok'),2);burst(x*TS+16,y*TS+16,'#f90
 for(let y=0;y<S.H;y++)for(let x=0;x<S.W;x++)if(S.g[y][x]==='E'&&Math.hypot(x*TS+16-S.px,y*TS+16-S.py)<30){
 if(S.hasKey)return complete();if(S.t-S.msgT>2){S.msgT=S.t;toast(tr('locked_door'),1.5)}}}
 function spike(x,y){const p=(S.t+x*.17+y*.31)%2.4;return p<1.4?0:p<1.8?1:2}
-function complete(){if(roomCompletionCounted)return;roomCompletionCounted=true;if(window.CHAOS_ADS)CHAOS_ADS.roomCompleted();A.door();setTimeout(()=>A.win(),300);burst(S.px,S.py,'#7dff9a',40);const t=S.time,i=S.i,at=S.att,sec=S.gem&&S.gem.got;if(window.REF)REF.progress(i+1,Math.round(t*1000),at);
+function complete(){if(roomCompletionCounted)return;roomCompletionCounted=true;if(window.CHAOS_ADS)CHAOS_ADS.roomCompleted();A.door();setTimeout(()=>A.win(),300);burst(S.px,S.py,'#7dff9a',40);const t=S.time,i=S.i,at=S.att,sec=S.gem&&S.gem.got;pendingRoomCompletion={room:i+1,ms:Math.round(t*1000),attempts:at};
 const cg=S.coins.filter(c=>c.got).length,tb=Math.max(0,Math.round(600-t*4*15/S.W)),ap=Math.min(400,(at-1)*80),sb=(sec?250:0)+cg*40,sc=Math.max(300,1000+tb-ap+sb);let nb=false;
 if(!save.best[i]||t<save.best[i]){save.best[i]=t;nb=true}if(!save.rs[i]||sc>save.rs[i])save.rs[i]=sc;
 save.unlocked=Math.max(save.unlocked,Math.min(i+2,LEVELS.length));save.att[i]=Math.min(save.att[i]||99,at);persist();

@@ -134,8 +134,12 @@
     } catch (e) {}
   }
   async function progress(room, ms, attempts) {
-    if (state !== 'ready') return;
-    try { const r = await api('/progress', { method: 'POST', body: { room: room, timeMs: ms, attempts: attempts } }); if (r.status === 401) forget(); } catch (e) {}
+    if (state !== 'ready') return { ok: false, offline: true };
+    try {
+      const r = await api('/progress', { method: 'POST', body: { room: room, timeMs: ms, attempts: attempts } });
+      if (r.status === 401) forget();
+      return { ok: r.status === 200 && !!(r.json && r.json.ok), status: r.status, json: r.json };
+    } catch (e) { return { ok: false, offline: true }; }
   }
   async function setName(name) {
     try { await init(); if (state === 'ready') await api('/name', { method: 'POST', body: { name: name || '' } }); } catch (e) {}
