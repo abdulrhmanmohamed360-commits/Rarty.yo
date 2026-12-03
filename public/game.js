@@ -55,9 +55,9 @@ async function confirmRoomAndContinue(finalRoom){
 if(!pendingRoomCompletion||roomSubmitBusy)return;roomSubmitBusy=true;
 const p=pendingRoomCompletion,button=document.querySelector(finalRoom?'#victory [data-a="finish"]':'#done [data-a="next"]');if(button)button.disabled=true;
 let result={ok:false,offline:true};if(window.REF)result=await REF.progress(p.room,p.ms,p.attempts);
-if(result&&result.ok){pendingRoomCompletion=null;if(result.json&&result.json.milestoneReached)toast_(tr('milestone_pending'));}
-else toast_(tr('progress_not_saved'));
 roomSubmitBusy=false;if(button)button.disabled=false;
+if(!result||!result.ok){toast_(tr('progress_not_saved'));return;}
+pendingRoomCompletion=null;if(result.json&&result.json.milestoneReached)toast_(tr('milestone_pending'));
 if(finalRoom){setScene('levels');return;}
 CHAOS_ADS.showNextRoom(()=>start(S.i+1));
 }
