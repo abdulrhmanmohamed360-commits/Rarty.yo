@@ -37,6 +37,21 @@ test('a valid run is accepted once; submitting it again fails', async () => {
   assert.equal((await c.post('/progress', { room: 1, timeMs: 29000 })).body.ok, true);
   assert.equal((await c.post('/progress', { room: 1, timeMs: 29000 })).body.error, 'no_run');
 });
+test('20 distinct server-accepted room completions reach a pending-verification milestone', async () => {
+  const c = new Client(); await c.signup();
+  for (let room = 1; room <= 20; room++) {
+    const started = await c.post('/run/start', { room }); assert.equal(started.body.ok, true);
+    H.advance(60000);
+    const completed = await c.post('/progress', { room });
+    assert.equal(completed.body.ok, true);
+    assert.equal(completed.body.completedRooms, room);
+    assert.equal(completed.body.milestoneReached, room === 20);
+    assert.equal(completed.body.rewardStatus, room === 20 ? 'pending_verification' : null);
+    if (room < 20) H.advance(6000);
+  }
+  assert.equal((await d.all('SELECT COUNT(*) AS c FROM player_rooms WHERE player_id=?', [c.jar.cr.split('.')[0]]))[0].c, 20);
+});
+
 test('room numbers must be whole integers; fractional room values are refused', async () => {
   const c = new Client(); await c.signup();
   assert.equal((await c.post('/run/start', { room: 1.5 })).body.error, 'bad_input');
