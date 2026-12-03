@@ -1,6 +1,6 @@
 {
   "name": "chaos-room",
-  "version": "1.0.8",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.js",
